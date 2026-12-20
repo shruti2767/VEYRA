@@ -1,0 +1,433 @@
+
+/* =========================================
+   VEYRA - JOB APPLICATIONS
+   Light Lavender + Purple Theme
+========================================= */
+
+.applications-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  color: #25243b;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Page heading */
+
+.applications-page .applications-header {
+  width: 100%;
+  margin: 0 0 2px;
+}
+
+.applications-page .applications-header h1 {
+  margin: 0;
+  color: #27243f;
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.25;
+}
+
+.applications-page .applications-header p {
+  margin: 9px 0 0;
+  color: #77758c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   APPLICATION SUMMARY CARDS
+========================================= */
+
+.applications-page .application-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.applications-page .application-stat {
+  min-width: 0;
+  min-height: 125px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 21px 20px;
+  border: 1px solid #e9e5f8;
+  border-radius: 17px;
+  background: #ffffff;
+  box-shadow: 0 5px 18px rgba(70, 54, 130, 0.055);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.applications-page .application-stat:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 24px rgba(91, 70, 170, 0.1);
+}
+
+.applications-page .application-stat span {
+  color: #77738e;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.applications-page .application-stat strong {
+  color: #6252c7;
+  font-family: 'Manrope', sans-serif;
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* Different card accents */
+
+.applications-page .application-stat:nth-child(2) strong {
+  color: #6b65d9;
+}
+
+.applications-page .application-stat:nth-child(3) strong {
+  color: #438dbd;
+}
+
+.applications-page .application-stat:nth-child(4) strong {
+  color: #299b79;
+}
+
+.applications-page .application-stat:nth-child(5) strong {
+  color: #d16d83;
+}
+
+/* =========================================
+   ADD / EDIT APPLICATION FORM
+========================================= */
+
+.applications-page .application-form-card,
+.applications-page .applications-list-card {
+  width: 100%;
+  min-width: 0;
+  padding: 27px;
+  border: 1px solid #e9e5f6;
+  border-radius: 19px;
+  background: #ffffff;
+  box-shadow: 0 5px 22px rgba(70, 54, 130, 0.055);
+}
+
+.applications-page .application-form-card h2,
+.applications-page .applications-list-card h2 {
+  margin: 0 0 23px;
+  color: #292641;
+  font-family: 'Manrope', sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+/* Form grid */
+
+.applications-page .application-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+/* Inputs */
+
+.applications-page input,
+.applications-page select,
+.applications-page textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 15px;
+  border: 1px solid #e1ddef;
+  border-radius: 11px;
+  outline: none;
+  background: #fbfaff;
+  color: #302d49;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.applications-page input::placeholder,
+.applications-page textarea::placeholder {
+  color: #9692aa;
+  opacity: 1;
+}
+
+.applications-page input:focus,
+.applications-page select:focus,
+.applications-page textarea:focus {
+  border-color: #8272df;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(130, 114, 223, 0.12);
+}
+
+.applications-page select {
+  cursor: pointer;
+}
+
+.applications-page textarea {
+  min-height: 100px;
+  margin-top: 18px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* Form buttons */
+
+.applications-page .application-form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.applications-page .application-form-actions button {
+  min-height: 43px;
+  padding: 0 21px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #7565dc, #6554c7);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 5px 13px rgba(103, 84, 199, 0.17);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.applications-page .application-form-actions button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 17px rgba(103, 84, 199, 0.23);
+}
+
+.applications-page .application-form-actions button[type="button"] {
+  border-color: #e4e0f0;
+  background: #f5f3fc;
+  color: #625b82;
+  box-shadow: none;
+}
+
+.applications-page .application-form-actions button[type="button"]:hover {
+  background: #ece9fa;
+}
+
+/* =========================================
+   APPLICATIONS TABLE
+========================================= */
+
+.applications-page .applications-list-card {
+  overflow: hidden;
+}
+
+.applications-page .applications-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #eeeaf6;
+  border-radius: 12px;
+}
+
+.applications-page .applications-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.applications-page .applications-table thead {
+  background: #f5f2fd;
+}
+
+.applications-page .applications-table th {
+  padding: 15px 16px;
+  color: #696184;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.applications-page .applications-table td {
+  padding: 15px 16px;
+  border-top: 1px solid #efedf5;
+  color: #55516c;
+  font-size: 12px;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+.applications-page .applications-table tbody tr {
+  background: #ffffff;
+  transition: background 0.2s ease;
+}
+
+.applications-page .applications-table tbody tr:hover {
+  background: #faf9ff;
+}
+
+/* Status labels */
+
+.applications-page .application-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border: 1px solid #e4defb;
+  border-radius: 20px;
+  background: #f2efff;
+  color: #6958c7;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.applications-page .application-status.interview {
+  border-color: #d7e9fa;
+  background: #edf6ff;
+  color: #3978b5;
+}
+
+.applications-page .application-status.selected {
+  border-color: #d1eee2;
+  background: #eaf8f1;
+  color: #25845f;
+}
+
+.applications-page .application-status.rejected {
+  border-color: #f5dce2;
+  background: #fff0f2;
+  color: #c45d75;
+}
+
+.applications-page .application-status.on-hold {
+  border-color: #f2e5c9;
+  background: #fff8e9;
+  color: #a77b30;
+}
+
+/* Edit and delete buttons */
+
+.applications-page .application-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.applications-page .application-actions button {
+  padding: 7px 11px;
+  border: 1px solid #e4def8;
+  border-radius: 8px;
+  background: #f3f0ff;
+  color: #6656bd;
+  font-size: 11px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.applications-page .application-actions button:hover {
+  background: #e8e2ff;
+}
+
+.applications-page .application-actions button.delete-application {
+  border-color: #f4dce2;
+  background: #fff1f3;
+  color: #c45e75;
+}
+
+.applications-page .application-actions button.delete-application:hover {
+  background: #ffe3e8;
+}
+
+/* =========================================
+   EMPTY / ERROR / LOADING STATES
+========================================= */
+
+.applications-page .application-empty {
+  margin: 0;
+  padding: 35px 20px;
+  border: 1px dashed #dcd5f0;
+  border-radius: 13px;
+  background: #faf9ff;
+  color: #77728d;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.applications-page .application-error {
+  margin: 0 0 16px;
+  padding: 12px 15px;
+  border: 1px solid #f3d5dc;
+  border-radius: 10px;
+  background: #fff2f4;
+  color: #bd536c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+  .applications-page .application-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .applications-page {
+    gap: 19px;
+  }
+
+  .applications-page .application-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .applications-page .application-stat {
+    min-height: 105px;
+    padding: 16px;
+  }
+
+  .applications-page .application-stat strong {
+    font-size: 27px;
+  }
+
+  .applications-page .application-form-card,
+  .applications-page .applications-list-card {
+    padding: 19px 15px;
+    border-radius: 15px;
+  }
+
+  .applications-page .application-form-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .applications-page .applications-header h1 {
+    font-size: 25px;
+  }
+
+  .applications-page .application-form-card h2,
+  .applications-page .applications-list-card h2 {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  .applications-page .application-stats {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,253 @@
+
+.reports-page {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: #292641;
+  font-family: 'Inter', sans-serif;
+}
+
+.reports-intro p {
+  margin: 0;
+  color: #77758c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.reports-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.report-stat,
+.report-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e9e5f6;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(70, 54, 130, 0.055);
+}
+
+.report-stat {
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.report-stat span {
+  color: #77738e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.report-stat strong {
+  color: #6554c7;
+  font-family: 'Manrope', sans-serif;
+  font-size: 29px;
+  font-weight: 800;
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.report-card h2 {
+  margin: 0 0 22px;
+  color: #292641;
+  font-family: 'Manrope', sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.report-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.report-status-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #625d7b;
+  font-size: 12px;
+}
+
+.report-status-heading strong {
+  color: #6252c7;
+}
+
+.report-progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f0edf8;
+}
+
+.report-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8272df, #6252c7);
+  transition: width 0.3s ease;
+}
+
+.readiness-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15px 0 23px;
+  text-align: center;
+}
+
+.readiness-summary strong {
+  color: #6554c7;
+  font-family: 'Manrope', sans-serif;
+  font-size: 43px;
+  font-weight: 800;
+}
+
+.readiness-summary span {
+  margin-top: 5px;
+  color: #625d7b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.readiness-summary p {
+  color: #89859c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.readiness-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid #eeeaf6;
+}
+
+.readiness-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.readiness-details span {
+  color: #89859c;
+  font-size: 11px;
+}
+
+.readiness-details strong {
+  color: #4c466c;
+  font-size: 13px;
+}
+
+.report-history-card,
+.report-recent-card {
+  width: 100%;
+}
+
+.report-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #eeeaf6;
+  border-radius: 12px;
+}
+
+.report-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.report-table thead {
+  background: #f5f2fd;
+}
+
+.report-table th {
+  padding: 14px;
+  color: #696184;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.report-table td {
+  padding: 14px;
+  border-top: 1px solid #efedf5;
+  color: #55516c;
+  font-size: 12px;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+.report-score {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #f2efff;
+  color: #6958c7;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.reports-empty {
+  padding: 24px;
+  border: 1px dashed #dcd5f0;
+  border-radius: 12px;
+  background: #faf9ff;
+  color: #77728d;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.reports-error {
+  padding: 13px 16px;
+  border: 1px solid #f3d5dc;
+  border-radius: 10px;
+  background: #fff2f4;
+  color: #bd536c;
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .reports-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .reports-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .reports-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .report-stat,
+  .report-card {
+    padding: 17px;
+  }
+
+  .report-stat strong {
+    font-size: 25px;
+  }
+}
+
+@media (max-width: 380px) {
+  .reports-stats {
+    grid-template-columns: 1fr;
+  }
+}

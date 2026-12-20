@@ -1,0 +1,249 @@
+.profile-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.profile-intro {
+  margin-bottom: 26px;
+}
+
+.profile-intro h2 {
+  margin: 7px 0 9px;
+  color: #24243b;
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.9px;
+}
+
+.profile-intro > p:last-child {
+  max-width: 650px;
+  margin: 0;
+  color: #65667d;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.profile-card {
+  margin-bottom: 20px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  background: #ffffff;
+  box-shadow: var(--shadow);
+}
+
+.profile-account-card {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #6b5fe0, #8d84ed);
+  color: #ffffff;
+  font-family: 'Manrope', sans-serif;
+  font-size: 29px;
+  font-weight: 800;
+  box-shadow: 0 12px 28px rgba(107, 95, 224, 0.22);
+}
+
+.profile-account-info {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.profile-account-info h3 {
+  margin: 4px 0 0;
+  color: #292940;
+  font-family: 'Manrope', sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.profile-account-info p {
+  margin: 4px 0 0;
+  color: #65667d;
+  font-size: 13px;
+}
+
+.profile-label,
+.profile-section-label {
+  color: #766bd0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.profile-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 25px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eeeeF5;
+}
+
+.profile-card-header h3 {
+  margin: 8px 0 0;
+  color: #292940;
+  font-family: 'Manrope', sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.profile-badge {
+  flex: 0 0 auto;
+  padding: 8px 11px;
+  border: 1px solid #e3e0ff;
+  border-radius: 20px;
+  background: #f4f2ff;
+  color: #6559ca;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.profile-info-item {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #eeeeF5;
+  border-radius: 12px;
+  background: #fafaff;
+}
+
+.profile-info-item span {
+  display: block;
+  margin-bottom: 8px;
+  color: #77788d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile-info-item strong {
+  display: block;
+  color: #292940;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.profile-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #e6e2ff;
+  border-radius: 16px;
+  background: #f8f7ff;
+}
+
+.profile-note-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #6b5fe0;
+  color: #ffffff;
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.profile-note h4 {
+  margin: 0 0 6px;
+  color: #302f49;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.profile-note p {
+  max-width: 700px;
+  margin: 0;
+  color: #6d6e83;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.profile-loading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 25px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #ffffff;
+  color: #65667d;
+  font-size: 13px;
+}
+
+.profile-loading p {
+  margin: 0;
+}
+
+.profile-spinner {
+  width: 19px;
+  height: 19px;
+  border: 2px solid #e4e1ff;
+  border-top-color: #6b5fe0;
+  border-radius: 50%;
+  animation: profile-spin 0.8s linear infinite;
+}
+
+@keyframes profile-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.profile-error {
+  padding: 14px 16px;
+  border: 1px solid #f3d1d5;
+  border-radius: 10px;
+  background: #fff5f5;
+  color: #a93645;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .profile-account-card {
+    align-items: flex-start;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-card {
+    padding: 21px;
+  }
+
+  .profile-card-header {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-account-card {
+    flex-direction: column;
+  }
+}
