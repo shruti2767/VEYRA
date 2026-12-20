@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import "./JobApplications.css";
 
-const API_URL = "http://localhost:8080/api/applications";
-
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/applications`;
 function JobApplications({ token }) {
     const [applications, setApplications] = useState([]);
     const [loading, setLoading] = useState(true);

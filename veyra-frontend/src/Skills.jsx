@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import './Skills.css';
 
-const API_URL = 'http://localhost:8080/api/skills';
-
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/skills`;
 const emptyForm = {
   skillName: '',
   category: 'Programming',
@@ -1066,8 +1065,7 @@ function Skills({ token }) {
 export default Skills;import { useEffect, useMemo, useState } from 'react';
                       import './Skills.css';
 
-                      const API_URL = 'http://localhost:8080/api/skills';
-
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/skills`;
                       const emptyForm = {
                         skillName: '',
                         category: 'Programming',
@@ -2131,8 +2129,7 @@ export default Skills;import { useEffect, useMemo, useState } from 'react';
                       export default Skills; import { useEffect, useMemo, useState } from 'react';
                                              import './Skills.css';
 
-                                             const API_URL = 'http://localhost:8080/api/skills';
-
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/skills`;
                                              const emptyForm = {
                                                skillName: '',
                                                category: 'Programming',

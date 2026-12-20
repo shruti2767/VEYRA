@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./SkillsPage.css";
 
-const API_URL = "http://localhost:8080/api/skills";
-
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/skills`;
 const CATEGORIES = [
   "Programming",
   "Frontend",
