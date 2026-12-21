@@ -1,6 +1,5 @@
 
-package com.veyra.veyra.repository;
-
+package com.veyra.veyra.resume;
 import com.veyra.veyra.entity.WorkExperience;
 import com.veyra.veyra.profile.UserProfile;
 import org.springframework.data.jpa.repository.JpaRepository;
