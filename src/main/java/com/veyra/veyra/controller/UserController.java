@@ -8,7 +8,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -86,5 +87,22 @@ public class UserController {
             @PathVariable Long id,
             @RequestBody User user) {
         return userService.updateUser(id, user);
+    }
+    @DeleteMapping("/me")
+    public String deleteMyAccount(
+            @RequestBody Map<String, String> request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        if (userDetails == null) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.UNAUTHORIZED,
+                    "Please log in to continue."
+            );
+        }
+
+        return userService.deleteMyAccount(
+                userDetails.getUsername(),
+                request.get("password")
+        );
     }
 }

@@ -2,16 +2,34 @@
 package com.veyra.veyra.service;
 
 import com.veyra.veyra.dto.LoginRequest;
+import com.veyra.veyra.entity.RoadmapProgress;
+import com.veyra.veyra.entity.Skill;
 import com.veyra.veyra.entity.User;
+import com.veyra.veyra.entity.WorkExperience;
+import com.veyra.veyra.job.JobApplication;
+import com.veyra.veyra.profile.UserProfile;
 import com.veyra.veyra.repository.UserRepository;
+import com.veyra.veyra.resume.CareerReadinessReport;
+import com.veyra.veyra.resume.Resume;
 import com.veyra.veyra.security.JwtService;
+
+import jakarta.persistence.EntityManager;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -21,6 +39,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final EmailService emailService;
+    private final EntityManager entityManager;
 
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -28,12 +47,14 @@ public class UserService {
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            EmailService emailService) {
+            EmailService emailService,
+            EntityManager entityManager) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.emailService = emailService;
+        this.entityManager = entityManager;
     }
 
     // Register user and send verification OTP
@@ -42,6 +63,7 @@ public class UserService {
         if (user.getName() == null || user.getName().isBlank()
                 || user.getEmail() == null || user.getEmail().isBlank()
                 || user.getPassword() == null || user.getPassword().isBlank()) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Name, email and password are required."
@@ -81,7 +103,8 @@ public class UserService {
 
         User user = userRepository.findByEmail(email.trim().toLowerCase())
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Account not found."
+                        HttpStatus.NOT_FOUND,
+                        "Account not found."
                 ));
 
         if (Boolean.TRUE.equals(user.getEmailVerified())) {
@@ -90,8 +113,10 @@ public class UserService {
 
         if (user.getVerificationOtpHash() == null
                 || user.getVerificationOtpExpiry() == null) {
+
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Please request a new OTP."
+                    HttpStatus.BAD_REQUEST,
+                    "Please request a new OTP."
             );
         }
 
@@ -119,7 +144,8 @@ public class UserService {
             userRepository.save(user);
 
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Invalid OTP. Please try again."
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid OTP. Please try again."
             );
         }
 
@@ -139,7 +165,8 @@ public class UserService {
 
         User user = userRepository.findByEmail(email.trim().toLowerCase())
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Account not found."
+                        HttpStatus.NOT_FOUND,
+                        "Account not found."
                 ));
 
         if (Boolean.TRUE.equals(user.getEmailVerified())) {
@@ -167,7 +194,8 @@ public class UserService {
 
         if (email == null || email.isBlank()) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Email is required."
+                    HttpStatus.BAD_REQUEST,
+                    "Email is required."
             );
         }
 
@@ -183,6 +211,7 @@ public class UserService {
         if (user.getResetOtpLastSent() != null
                 && LocalDateTime.now().isBefore(
                 user.getResetOtpLastSent().plusSeconds(60))) {
+
             return "If the account exists and is verified, a reset OTP will be sent.";
         }
 
@@ -201,11 +230,15 @@ public class UserService {
     }
 
     // Reset password using OTP
-    public String resetPassword(String email, String otp, String newPassword) {
+    public String resetPassword(
+            String email,
+            String otp,
+            String newPassword) {
 
         if (email == null || email.isBlank()
                 || otp == null || otp.isBlank()
                 || newPassword == null || newPassword.isBlank()) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Email, OTP and new password are required."
@@ -214,11 +247,13 @@ public class UserService {
 
         User user = userRepository.findByEmail(email.trim().toLowerCase())
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Invalid reset request."
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid reset request."
                 ));
 
         if (user.getResetOtpHash() == null
                 || user.getResetOtpExpiry() == null) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Please request a password reset OTP."
@@ -248,7 +283,8 @@ public class UserService {
             userRepository.save(user);
 
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Invalid OTP."
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid OTP."
             );
         }
 
@@ -274,6 +310,7 @@ public class UserService {
 
         if (lastSent != null
                 && LocalDateTime.now().isBefore(lastSent.plusSeconds(60))) {
+
             throw new ResponseStatusException(
                     HttpStatus.TOO_MANY_REQUESTS,
                     "Please wait before requesting another OTP."
@@ -291,7 +328,7 @@ public class UserService {
         return userRepository.findById(id).orElse(null);
     }
 
-    // Delete user
+    // Existing ID-based deletion method
     public void deleteUser(Long id) {
         userRepository.deleteById(id);
     }
@@ -310,6 +347,7 @@ public class UserService {
 
         if (updatedUser.getPassword() != null
                 && !updatedUser.getPassword().isBlank()) {
+
             existingUser.setPassword(
                     passwordEncoder.encode(updatedUser.getPassword())
             );
@@ -325,6 +363,7 @@ public class UserService {
                 || loginRequest.getEmail().isBlank()
                 || loginRequest.getPassword() == null
                 || loginRequest.getPassword().isBlank()) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Email and password are required."
@@ -341,6 +380,7 @@ public class UserService {
 
         if (!passwordEncoder.matches(
                 loginRequest.getPassword(), user.getPassword())) {
+
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
                     "Incorrect password. Please check your password."
@@ -355,5 +395,146 @@ public class UserService {
         }
 
         return jwtService.generateToken(user.getEmail());
+    }
+
+    // Permanently delete the currently authenticated user's account
+    @Transactional
+    public String deleteMyAccount(String email, String currentPassword) {
+
+        if (email == null || email.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Please log in to continue."
+            );
+        }
+
+        if (currentPassword == null || currentPassword.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Current password is required."
+            );
+        }
+
+        String normalizedEmail = email.trim().toLowerCase();
+
+        User user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Account not found."
+                ));
+
+        if (!passwordEncoder.matches(
+                currentPassword, user.getPassword())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Incorrect password."
+            );
+        }
+
+        // Collect the user's profiles
+        List<UserProfile> profiles = entityManager.createQuery(
+                        "SELECT p FROM UserProfile p WHERE p.user.id = :userId",
+                        UserProfile.class)
+                .setParameter("userId", user.getId())
+                .getResultList();
+
+        // Collect uploaded file paths before deleting resume records
+        List<Path> resumeFiles = new ArrayList<>();
+
+        Path uploadDirectory = Paths.get("uploads", "resumes")
+                .toAbsolutePath()
+                .normalize();
+
+        for (UserProfile profile : profiles) {
+
+            List<Resume> resumes = entityManager.createQuery(
+                            "SELECT r FROM Resume r WHERE r.userProfile.id = :profileId",
+                            Resume.class)
+                    .setParameter("profileId", profile.getId())
+                    .getResultList();
+
+            for (Resume resume : resumes) {
+
+                if (resume.getFilePath() == null
+                        || resume.getFilePath().isBlank()) {
+                    continue;
+                }
+
+                Path filePath = Paths.get(resume.getFilePath())
+                        .toAbsolutePath()
+                        .normalize();
+
+                // Only delete files inside the resume upload directory
+                if (filePath.startsWith(uploadDirectory)) {
+                    resumeFiles.add(filePath);
+                }
+            }
+
+            // Delete resume database records
+            entityManager.createQuery(
+                            "DELETE FROM Resume r WHERE r.userProfile.id = :profileId")
+                    .setParameter("profileId", profile.getId())
+                    .executeUpdate();
+
+            // Delete work experiences
+            entityManager.createQuery(
+                            "DELETE FROM WorkExperience w WHERE w.userProfile.id = :profileId")
+                    .setParameter("profileId", profile.getId())
+                    .executeUpdate();
+
+            // Delete the user profile
+            entityManager.remove(profile);
+        }
+
+        // Delete career readiness reports
+        entityManager.createQuery(
+                        "DELETE FROM CareerReadinessReport c WHERE LOWER(c.userEmail) = :email")
+                .setParameter("email", normalizedEmail)
+                .executeUpdate();
+
+        // Delete skills
+        entityManager.createQuery(
+                        "DELETE FROM Skill s WHERE s.user.id = :userId")
+                .setParameter("userId", user.getId())
+                .executeUpdate();
+
+        // Delete job applications
+        entityManager.createQuery(
+                        "DELETE FROM JobApplication j WHERE LOWER(j.userEmail) = :email")
+                .setParameter("email", normalizedEmail)
+                .executeUpdate();
+
+        // Delete roadmap progress
+        entityManager.createQuery(
+                        "DELETE FROM RoadmapProgress r WHERE LOWER(r.userEmail) = :email")
+                .setParameter("email", normalizedEmail)
+                .executeUpdate();
+
+        // Finally delete the user
+        userRepository.delete(user);
+
+        // Delete physical resume files only after the DB transaction commits
+        if (!resumeFiles.isEmpty()) {
+
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+
+                            for (Path filePath : resumeFiles) {
+                                try {
+                                    Files.deleteIfExists(filePath);
+                                } catch (IOException ignored) {
+                                    // Database deletion has succeeded.
+                                    // A failed file cleanup can be retried separately.
+                                }
+                            }
+                        }
+                    }
+            );
+        }
+
+        return "Your account and associated data have been permanently deleted.";
     }
 }
