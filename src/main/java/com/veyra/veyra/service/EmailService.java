@@ -1,4 +1,3 @@
-
 package com.veyra.veyra.service;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -12,30 +11,25 @@ import java.net.http.HttpResponse;
 @Service
 public class EmailService {
 
-    @Value("${RESEND_API_KEY}")
-    private String resendApiKey;
+    @Value("${GOOGLE_SCRIPT_URL}")
+    private String googleScriptUrl;
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
-    private void sendEmail(String recipientEmail, String subject, String body) {
-
+    private void sendEmail(String recipientEmail, String otp) {
         try {
             String json = """
                     {
-                      "from": "VEYRA <onboarding@resend.dev>",
-                      "to": ["%s"],
-                      "subject": "%s",
-                      "text": "%s"
+                      "email": "%s",
+                      "otp": "%s"
                     }
                     """.formatted(
                     escapeJson(recipientEmail),
-                    escapeJson(subject),
-                    escapeJson(body)
+                    escapeJson(otp)
             );
 
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create("https://api.resend.com/emails"))
-                    .header("Authorization", "Bearer " + resendApiKey)
+                    .uri(URI.create(googleScriptUrl))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json))
                     .build();
@@ -45,14 +39,35 @@ public class EmailService {
                     HttpResponse.BodyHandlers.ofString()
             );
 
-            if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IllegalStateException(
-                        "Resend failed: " + response.body()
+            // Google Apps Script may redirect after processing the POST.
+            if (response.statusCode() == 302 ||
+                    response.statusCode() == 303) {
+
+                String redirectUrl = response.headers()
+                        .firstValue("Location")
+                        .orElseThrow(() ->
+                                new RuntimeException("Redirect URL missing"));
+
+                HttpRequest redirectRequest = HttpRequest.newBuilder()
+                        .uri(URI.create(redirectUrl))
+                        .GET()
+                        .build();
+
+                response = httpClient.send(
+                        redirectRequest,
+                        HttpResponse.BodyHandlers.ofString()
                 );
             }
 
+            if (response.statusCode() < 200 ||
+                    response.statusCode() >= 300 ||
+                    !response.body().contains("\"success\":true")) {
+                throw new RuntimeException(
+                        "Google email service failed: " + response.body());
+            }
+
         } catch (Exception e) {
-            throw new RuntimeException("Failed to send VEYRA email", e);
+            throw new RuntimeException("Failed to send VEYRA OTP", e);
         }
     }
 
@@ -64,30 +79,10 @@ public class EmailService {
     }
 
     public void sendOtpEmail(String recipientEmail, String otp) {
-
-        String body =
-                "Hello,\n\n" +
-                        "Welcome to VEYRA!\n\n" +
-                        "Your email verification OTP is: " + otp + "\n\n" +
-                        "This OTP is valid for 5 minutes.\n\n" +
-                        "Do not share this OTP with anyone.\n\n" +
-                        "Regards,\nVEYRA Team";
-
-        sendEmail(recipientEmail,
-                "VEYRA - Email Verification OTP", body);
+        sendEmail(recipientEmail, otp);
     }
 
     public void sendPasswordResetOtp(String recipientEmail, String otp) {
-
-        String body =
-                "Hello,\n\n" +
-                        "You requested to reset your VEYRA password.\n\n" +
-                        "Your password reset OTP is: " + otp + "\n\n" +
-                        "This OTP is valid for 5 minutes.\n\n" +
-                        "If you did not request this, please ignore this email.\n\n" +
-                        "Regards,\nVEYRA Team";
-
-        sendEmail(recipientEmail,
-                "VEYRA - Password Reset OTP", body);
+        sendEmail(recipientEmail, otp);
     }
 }
