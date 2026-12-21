@@ -88,8 +88,7 @@ public class UserController {
             @RequestBody User user) {
         return userService.updateUser(id, user);
     }
-    @DeleteMapping("/me")
-    public String deleteMyAccount(
+    @DeleteMapping("/my-account/delete")    public String deleteMyAccount(
             @RequestBody Map<String, String> request,
             @AuthenticationPrincipal UserDetails userDetails) {
 
