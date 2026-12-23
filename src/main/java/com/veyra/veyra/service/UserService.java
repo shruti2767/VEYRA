@@ -98,7 +98,24 @@ public class UserService {
         return savedUser;
     }
 
-    // Verify email OTP
+    // Create a profile if one does not already exist
+    private void ensureUserProfile(User user) {
+
+        Long count = entityManager.createQuery(
+                        "SELECT COUNT(p) FROM UserProfile p WHERE p.user.id = :userId",
+                        Long.class
+                ).setParameter("userId", user.getId())
+                .getSingleResult();
+
+        if (count == 0) {
+            UserProfile profile = new UserProfile();
+            profile.setUser(user);
+            entityManager.persist(profile);
+        }
+    }
+
+    // Verify email OTP and create user profile
+    @Transactional
     public String verifyEmailOtp(String email, String otp) {
 
         User user = userRepository.findByEmail(email.trim().toLowerCase())
@@ -108,6 +125,7 @@ public class UserService {
                 ));
 
         if (Boolean.TRUE.equals(user.getEmailVerified())) {
+            ensureUserProfile(user);
             return "Email is already verified.";
         }
 
@@ -157,6 +175,8 @@ public class UserService {
 
         userRepository.save(user);
 
+        ensureUserProfile(user);
+
         return "Email verified successfully. You can now log in.";
     }
 
@@ -203,7 +223,6 @@ public class UserService {
 
         User user = userRepository.findByEmail(email).orElse(null);
 
-        // Do not reveal whether an account exists
         if (user == null || !Boolean.TRUE.equals(user.getEmailVerified())) {
             return "If the account exists and is verified, a reset OTP will be sent.";
         }
@@ -432,14 +451,12 @@ public class UserService {
             );
         }
 
-        // Collect the user's profiles
         List<UserProfile> profiles = entityManager.createQuery(
                         "SELECT p FROM UserProfile p WHERE p.user.id = :userId",
                         UserProfile.class)
                 .setParameter("userId", user.getId())
                 .getResultList();
 
-        // Collect uploaded file paths before deleting resume records
         List<Path> resumeFiles = new ArrayList<>();
 
         Path uploadDirectory = Paths.get("uploads", "resumes")
@@ -465,60 +482,51 @@ public class UserService {
                         .toAbsolutePath()
                         .normalize();
 
-                // Only delete files inside the resume upload directory
                 if (filePath.startsWith(uploadDirectory)) {
                     resumeFiles.add(filePath);
                 }
             }
 
-            // Delete resume database records
             entityManager.createQuery(
                             "DELETE FROM Resume r WHERE r.userProfile.id = :profileId")
                     .setParameter("profileId", profile.getId())
                     .executeUpdate();
 
-            // Delete work experiences
             entityManager.createQuery(
                             "DELETE FROM WorkExperience w WHERE w.userProfile.id = :profileId")
                     .setParameter("profileId", profile.getId())
                     .executeUpdate();
 
-            // Delete the user profile
             entityManager.remove(profile);
         }
 
-        // Delete career readiness reports
         entityManager.createQuery(
                         "DELETE FROM CareerReadinessReport c WHERE LOWER(c.userEmail) = :email")
                 .setParameter("email", normalizedEmail)
                 .executeUpdate();
 
-        // Delete skills
         entityManager.createQuery(
                         "DELETE FROM Skill s WHERE s.user.id = :userId")
                 .setParameter("userId", user.getId())
                 .executeUpdate();
 
-        // Delete job applications
         entityManager.createQuery(
                         "DELETE FROM JobApplication j WHERE LOWER(j.userEmail) = :email")
                 .setParameter("email", normalizedEmail)
                 .executeUpdate();
 
-        // Delete roadmap progress
         entityManager.createQuery(
                         "DELETE FROM RoadmapProgress r WHERE LOWER(r.userEmail) = :email")
                 .setParameter("email", normalizedEmail)
                 .executeUpdate();
 
-        // Finally delete the user
         userRepository.delete(user);
 
-        // Delete physical resume files only after the DB transaction commits
         if (!resumeFiles.isEmpty()) {
 
             TransactionSynchronizationManager.registerSynchronization(
                     new TransactionSynchronization() {
+
                         @Override
                         public void afterCommit() {
 
@@ -526,8 +534,7 @@ public class UserService {
                                 try {
                                     Files.deleteIfExists(filePath);
                                 } catch (IOException ignored) {
-                                    // Database deletion has succeeded.
-                                    // A failed file cleanup can be retried separately.
+                                    // File cleanup can be retried separately.
                                 }
                             }
                         }
@@ -538,3 +545,4 @@ public class UserService {
         return "Your account and associated data have been permanently deleted.";
     }
 }
+    
