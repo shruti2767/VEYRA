@@ -9,6 +9,7 @@ import SkillGapAnalysis from './SkillGapAnalysis.jsx';
 import LearningRoadmap from './LearningRoadmap';
 import JobApplications from './JobApplications.jsx';
 import Reports from "./Reports.jsx";
+import Settings from './Settings.jsx';
 
 const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}`;
 
@@ -23,6 +24,8 @@ const pages = [
   'Career Readiness',
   'Job Applications',
   'Reports',
+
+  'Settings',
 ];
 
 const emptyProfile = {
@@ -1301,6 +1304,11 @@ function App() {
          <JobApplications token={token} />
        ) : activePage === 'Reports' ? (
          <Reports token={token} />
+       ) : activePage === 'Settings' ? (
+         <Settings
+           token={token}
+           onDeleted={handleLogout}
+         />
        ) : (
           /* OTHER MODULES */
           <section className="page-placeholder">
