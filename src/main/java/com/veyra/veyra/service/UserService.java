@@ -6,10 +6,8 @@ import com.veyra.veyra.entity.RoadmapProgress;
 import com.veyra.veyra.entity.Skill;
 import com.veyra.veyra.entity.User;
 import com.veyra.veyra.entity.WorkExperience;
-import com.veyra.veyra.job.JobApplication;
 import com.veyra.veyra.profile.UserProfile;
 import com.veyra.veyra.repository.UserRepository;
-import com.veyra.veyra.resume.CareerReadinessReport;
 import com.veyra.veyra.resume.Resume;
 import com.veyra.veyra.security.JwtService;
 
@@ -282,7 +280,7 @@ public class UserService {
         if (LocalDateTime.now().isAfter(user.getResetOtpExpiry())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "OTP has expired. Please request a new one."
+                    "OTP has expired. Please request a new OTP."
             );
         }
 
@@ -465,20 +463,21 @@ public class UserService {
 
         for (UserProfile profile : profiles) {
 
-            List<Resume> resumes = entityManager.createQuery(
-                            "SELECT r FROM Resume r WHERE r.userProfile.id = :profileId",
-                            Resume.class)
+            // Fetch only resume file paths, not complete Resume entities
+            List<String> resumeFilePaths = entityManager.createQuery(
+                            "SELECT r.filePath FROM Resume r WHERE r.userProfile.id = :profileId",
+                            String.class)
                     .setParameter("profileId", profile.getId())
                     .getResultList();
 
-            for (Resume resume : resumes) {
+            // Collect uploaded files for cleanup after transaction commit
+            for (String storedPath : resumeFilePaths) {
 
-                if (resume.getFilePath() == null
-                        || resume.getFilePath().isBlank()) {
+                if (storedPath == null || storedPath.isBlank()) {
                     continue;
                 }
 
-                Path filePath = Paths.get(resume.getFilePath())
+                Path filePath = Paths.get(storedPath)
                         .toAbsolutePath()
                         .normalize();
 
@@ -487,41 +486,50 @@ public class UserService {
                 }
             }
 
+            // Delete resume database records
             entityManager.createQuery(
                             "DELETE FROM Resume r WHERE r.userProfile.id = :profileId")
                     .setParameter("profileId", profile.getId())
                     .executeUpdate();
 
+            // Delete work experiences
             entityManager.createQuery(
                             "DELETE FROM WorkExperience w WHERE w.userProfile.id = :profileId")
                     .setParameter("profileId", profile.getId())
                     .executeUpdate();
 
+            // Delete user profile
             entityManager.remove(profile);
         }
 
+        // Delete career readiness reports
         entityManager.createQuery(
                         "DELETE FROM CareerReadinessReport c WHERE LOWER(c.userEmail) = :email")
                 .setParameter("email", normalizedEmail)
                 .executeUpdate();
 
+        // Delete user skills
         entityManager.createQuery(
                         "DELETE FROM Skill s WHERE s.user.id = :userId")
                 .setParameter("userId", user.getId())
                 .executeUpdate();
 
+        // Delete job applications
         entityManager.createQuery(
                         "DELETE FROM JobApplication j WHERE LOWER(j.userEmail) = :email")
                 .setParameter("email", normalizedEmail)
                 .executeUpdate();
 
+        // Delete roadmap progress
         entityManager.createQuery(
                         "DELETE FROM RoadmapProgress r WHERE LOWER(r.userEmail) = :email")
                 .setParameter("email", normalizedEmail)
                 .executeUpdate();
 
+        // Delete user account
         userRepository.delete(user);
 
+        // Delete resume files only after the database transaction succeeds
         if (!resumeFiles.isEmpty()) {
 
             TransactionSynchronizationManager.registerSynchronization(
@@ -545,4 +553,3 @@ public class UserService {
         return "Your account and associated data have been permanently deleted.";
     }
 }
-    
